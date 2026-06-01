@@ -1,0 +1,434 @@
+{
+  "info": {
+    "_postman_id": "d0e14a72-f67e-4076-96b6-96bbf0bc5244",
+    "name": "Products CRUD API",
+    "description": "Comprehensive Postman collection for testing the Products CRUD API. Features environment variables, structured examples, and test scripts to automatically save created product IDs for seamless end-to-end testing.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "System Health & Meta",
+      "item": [
+        {
+          "name": "Get API Welcome",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                ""
+              ]
+            },
+            "description": "Fetches the API welcome message and general guidance."
+          },
+          "response": []
+        },
+        {
+          "name": "Get System Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Retrieves the server status, current uptime, and timestamp."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Create Product Requests",
+      "item": [
+        {
+          "name": "Create Product (Valid)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.success && response.data && response.data._id) {",
+                  "    pm.collectionVariables.set(\"product_id\", response.data._id);",
+                  "    console.log(\"Saved product_id to collection variables: \" + response.data._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Premium Wireless Headphones\",\n  \"description\": \"Noise-cancelling over-ear wireless headphones with 40h battery life and voice control support.\",\n  \"price\": 199.99,\n  \"category\": \"Electronics\",\n  \"stock\": 50,\n  \"sku\": \"ELE-98765-WHD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "Creates a new valid product. Spawns a test script that automatically caches the created ID into the `product_id` variable."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Product (Invalid - Bad SKU)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Smart Watch Series 8\",\n  \"description\": \"Waterproof smart watch with fitness tracking.\",\n  \"price\": 299.99,\n  \"category\": \"Electronics\",\n  \"stock\": 20,\n  \"sku\": \"bad-sku-pattern\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "Attempts to create a product with an invalid SKU pattern. Expected to fail with a Mongoose Validation Error (HTTP 400)."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Product (Invalid - Missing Fields)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vague Product\",\n  \"price\": -10,\n  \"sku\": \"VAG-12121-AAA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "Attempts to create a product with missing required fields (description, category) and a negative price. Expected to fail with validation details (HTTP 400)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Read Product Requests",
+      "item": [
+        {
+          "name": "Get All Products (Basic)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "Fetches the full list of products (default limit = 10, default page = 1)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Products (Filter & Pagination)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/products?category=Electronics&search=Wireless&page=1&limit=5&sortBy=price&order=desc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "Electronics"
+                },
+                {
+                  "key": "search",
+                  "value": "Wireless"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "price"
+                },
+                {
+                  "key": "order",
+                  "value": "desc"
+                }
+              ]
+            },
+            "description": "Fetches a paginated, filtered, and sorted list of products using query string parameters."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Single Product By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/products/{{product_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{product_id}}"
+              ]
+            },
+            "description": "Fetches a single product using the dynamic `product_id` stored in collection variables."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Product (Invalid ObjectId format)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/products/invalid-object-id-format",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "invalid-object-id-format"
+              ]
+            },
+            "description": "Triggers a database CastError because the ID format is not a valid 24-character hexadecimal Mongoose ID. Expected to return clean HTTP 400."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Product (Not Found - valid ID format)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/products/665ab1c5a9390235cf1f39c2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "665ab1c5a9390235cf1f39c2"
+              ]
+            },
+            "description": "Uses a valid Mongoose ObjectId format but one that does not exist in the database. Expected to return HTTP 404."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Update Product Requests",
+      "item": [
+        {
+          "name": "Update Product Fully (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Premium Wireless Headphones Pro\",\n  \"description\": \"Upgraded noise-cancelling over-ear wireless headphones with 50h battery life, spatial audio, and quick charging.\",\n  \"price\": 249.99,\n  \"category\": \"Electronics\",\n  \"stock\": 45,\n  \"sku\": \"ELE-98765-WHD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/products/{{product_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{product_id}}"
+              ]
+            },
+            "description": "Replaces all fields of the product. Runs Mongoose validators on the updated fields."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Product Partially (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 229.99,\n  \"stock\": 38\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/products/{{product_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{product_id}}"
+              ]
+            },
+            "description": "Modifies only specific fields (price and stock) of the product."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Delete Product Requests",
+      "item": [
+        {
+          "name": "Delete Product By ID",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/products/{{product_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{product_id}}"
+              ]
+            },
+            "description": "Deletes the product that was created at the beginning of testing."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "product_id",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
